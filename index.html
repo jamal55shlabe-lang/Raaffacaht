@@ -229,3 +229,420 @@
       letter-spacing: 8px;
       margin: 10px 0;
     }
+    .result-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #070d1a;
+      border: 1px solid #334155;
+      text-align: center;
+      font-size: 13px;
+      color: #fbbf24;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 0;
+      z-index: 30;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 2px;
+      cursor: pointer;
+    }
+    nav button.active {
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icon.png" alt="Raaffacaht" onerror="this.style.display='none'" />
+      <span class="brand-title">Raaffacaht</span>
+    </div>
+    <div class="header-stats">
+      <span class="pill cyan">LV.<span id="levelTop">1</span></span>
+      <span class="pill gold">🪙 <span id="coinsTop">1000</span></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- الغرف -->
+    <section id="rooms" class="page active">
+      <div class="card">
+        <div class="card-header">
+          <h2>غرف الدردشة والمجالس</h2>
+          <button class="btn green" onclick="bonusCoins()">هدية يومية +200</button>
+        </div>
+
+        <div class="room-item">
+          <div>
+            <strong>مجلس حوران والنشامى</strong>
+            <div class="sub">6 مقاعد • صوت ودردشة • تفاعل مباشر</div>
+          </div>
+          <button class="btn" onclick="enterRoom('مجلس حوران والنشامى')">دخول</button>
+        </div>
+
+        <div class="room-item">
+          <div>
+            <strong>ديوانية إنخل</strong>
+            <div class="sub">6 مقاعد • هدايا وسهرات</div>
+          </div>
+          <button class="btn" onclick="enterRoom('ديوانية إنخل')">دخول</button>
+        </div>
+      </div>
+
+      <div id="activeRoomBox" class="card" style="display:none;">
+        <div class="card-header">
+          <h2 id="roomNameTitle">الغرفة</h2>
+          <button class="btn secondary" onclick="leaveRoom()">خروج</button>
+        </div>
+
+        <p class="sub">اكبس على أي مقعد فارغ للجلوس عليه، أو اكبس على مقعدك للنزول:</p>
+        <div class="seats-grid" id="seatsGrid"></div>
+
+        <div class="chat-box" id="chatBox"></div>
+
+        <div class="row" style="margin-bottom:8px;">
+          <input id="chatInput" type="text" placeholder="اكتب رسالتك هنا..." />
+          <button class="btn" onclick="sendMsg()">إرسال</button>
+        </div>
+
+        <div class="row">
+          <button class="btn gold" style="flex:1;" onclick="sendGift('وردة 🌹', 20)">وردة (20)</button>
+          <button class="btn secondary" style="flex:1;" onclick="sendGift('قهوة ☕', 50)">قهوة (50)</button>
+          <button class="btn green" style="flex:1;" onclick="sendGift('تاج 👑', 120)">تاج (120)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- الألعاب -->
+    <section id="games" class="page">
+      <div class="card">
+        <h2>لعبة العجلة والحظ</h2>
+        <p class="sub" style="margin-bottom:10px;">تكلفة اللفة 50 نقطة، والجوائز تصل إلى 300 نقطة.</p>
+        <button class="btn gold full" onclick="spinWheel()">لفّ العجلة الآن</button>
+        <div class="result-box" id="wheelResult">جاهز للتجربة</div>
+      </div>
+
+      <div class="card">
+        <h2>لعبة السلوت (الماكينة)</h2>
+        <p class="sub" style="margin-bottom:8px;">تطابق الرموز يمنحك نقاطاً إضافية (تكلفة اللعب 60 نقطة).</p>
+        <div class="slot-display" id="slotDisplay">🍒 ⭐ 💎</div>
+        <button class="btn full" onclick="playSlot()">تشغيل الماكينة</button>
+        <div class="result-box" id="slotResult">اضغط تشغيل الماكينة لتجربة حظك</div>
+      </div>
+
+      <div class="card">
+        <h2>لعبة اختيار الصندوق</h2>
+        <p class="sub" style="margin-bottom:10px;">اختر صندوقاً من بين 3 صناديق (تكلفة المحاولة 40 نقطة).</p>
+        <div class="grid-2" style="grid-template-columns: repeat(3, 1fr);">
+          <button class="btn secondary" onclick="pickBox(1)">صندوق 1</button>
+          <button class="btn secondary" onclick="pickBox(2)">صندوق 2</button>
+          <button class="btn secondary" onclick="pickBox(3)">صندوق 3</button>
+        </div>
+        <div class="result-box" id="boxResult">اختر صندوقاً للفتح</div>
+      </div>
+    </section>
+
+    <!-- الهدايا -->
+    <section id="gifts" class="page">
+      <div class="card">
+        <h2>متجر الهدايا السريعة</h2>
+        <p class="sub" style="margin-bottom:12px;">اختر الهدية لإرسالها في الغرفة النشطة أو تسجيلها في سجل هداياك.</p>
+        <div class="grid-2">
+          <div class="gift-card">
+            <div class="gift-icon">🌹</div>
+            <div><strong>وردة حمراء</strong></div>
+            <div class="sub" style="margin:4px 0 8px;">20 نقطة</div>
+            <button class="btn gold full" onclick="sendGift('وردة حمراء 🌹', 20)">إرسال</button>
+          </div>
+          <div class="gift-card">
+            <div class="gift-icon">☕</div>
+            <div><strong>دلة قهوة</strong></div>
+            <div class="sub" style="margin:4px 0 8px;">50 نقطة</div>
+            <button class="btn gold full" onclick="sendGift('دلة قهوة ☕', 50)">إرسال</button>
+          </div>
+          <div class="gift-card">
+            <div class="gift-icon">👑</div>
+            <div><strong>تاج ملكي</strong></div>
+            <div class="sub" style="margin:4px 0 8px;">120 نقطة</div>
+            <button class="btn gold full" onclick="sendGift('تاج ملكي 👑', 120)">إرسال</button>
+          </div>
+          <div class="gift-card">
+            <div class="gift-icon">🚗</div>
+            <div><strong>سيارة فاخرة</strong></div>
+            <div class="sub" style="margin:4px 0 8px;">250 نقطة</div>
+            <button class="btn gold full" onclick="sendGift('سيارة فاخرة 🚗', 250)">إرسال</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- حسابي -->
+    <section id="profile" class="page">
+      <div class="card">
+        <h2>إعدادات الحساب والملف الشخصي</h2>
+        <p class="sub" style="margin-bottom:10px;">عدّل اسمك ورتبتك ويتم حفظ كل شيء تلقائياً على جهازك.</p>
+
+        <div class="row" style="margin-bottom:12px;">
+          <input id="usernameInput" type="text" placeholder="اكتب اسمك..." />
+          <button class="btn" onclick="saveUsername()">حفظ</button>
+        </div>
+
+        <div class="sub" style="margin-bottom:12px;">
+          <div>الاسم الحالي: <strong style="color:#fff;" id="currentUserLabel">أبو يحيى</strong></div>
+          <div>المستوى الحالي: <strong style="color:#38bdf8;" id="levelLabel">1</strong></div>
+          <div>الرصيد الحالي: <strong style="color:#fbbf24;" id="coinsLabel">1000</strong> نقطة</div>
+          <div>الهدايا المرسلة: <strong style="color:#22c55e;" id="giftsSentLabel">0</strong></div>
+        </div>
+
+        <button class="btn secondary full" onclick="resetDemoData()">إعادة ضبط بيانات التجربة</button>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" onclick="openTab('rooms', this)">الغرف</button>
+    <button onclick="openTab('games', this)">الألعاب</button>
+    <button onclick="openTab('gifts', this)">الهدايا</button>
+    <button onclick="openTab('profile', this)">حسابي</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'raaffacaht_full_demo_v1';
+
+    function defaultState() {
+      return {
+        coins: 1000,
+        xp: 0,
+        giftsSent: 0,
+        username: 'أبو يحيى',
+        currentRoom: 'مجلس حوران والنشامى',
+        seats: [null, 'ليث', null, null, null, null],
+        messages: [
+          { user: 'النظام', text: 'أهلاً بك في Raaffacaht! جرّب المقاعد، الدردشة، الهدايا، والألعاب.', gift: false }
+        ]
+      };
+    }
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState();
+
+    function calcLevel(xp) {
+      return Math.floor(xp / 100) + 1;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function renderAll() {
+      const lv = calcLevel(state.xp);
+      document.getElementById('coinsTop').textContent = state.coins;
+      document.getElementById('levelTop').textContent = lv;
+
+      document.getElementById('currentUserLabel').textContent = state.username;
+      document.getElementById('levelLabel').textContent = lv;
+      document.getElementById('coinsLabel').textContent = state.coins;
+      document.getElementById('giftsSentLabel').textContent = state.giftsSent;
+      document.getElementById('usernameInput').value = state.username;
+
+      renderSeats();
+      renderMessages();
+    }
+
+    function openTab(tabId, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function enterRoom(name) {
+      state.currentRoom = name;
+      document.getElementById('roomNameTitle').textContent = name;
+      document.getElementById('activeRoomBox').style.display = 'block';
+      saveState();
+    }
+
+    function leaveRoom() {
+      document.getElementById('activeRoomBox').style.display = 'none';
+    }
+
+    function bonusCoins() {
+      state.coins += 200;
+      state.xp += 20;
+      addSystemMsg(`${state.username} حصل على مكافأة +200 نقطة`);
+      saveState();
+    }
+
+    function renderSeats() {
+      const grid = document.getElementById('seatsGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      state.seats.forEach((occupant, idx) => {
+        const isMe = occupant === state.username;
+        const div = document.createElement('div');
+        div.className = 'seat' + (isMe ? ' me' : occupant ? ' taken' : '');
+        div.innerHTML = `
+          <div class="seat-num">مقعد ${idx + 1}</div>
+          <div>${occupant ? occupant : 'فارغ (اكبس)'}</div>
+        `;
+        div.onclick = () => toggleSeat(idx);
+        grid.appendChild(div);
+      });
+    }
+
+    function toggleSeat(idx) {
+      if (state.seats[idx] === state.username) {
+        state.seats[idx] = null;
+        addSystemMsg(`${state.username} نزل من المقعد ${idx + 1}`);
+      } else if (!state.seats[idx]) {
+        state.seats = state.seats.map(s => (s === state.username ? null : s));
+        state.seats[idx] = state.username;
+        state.xp += 10;
+        addSystemMsg(`${state.username} جلس على المقعد ${idx + 1}`);
+      } else {
+        alert('هذا المقعد مشغول حالياً');
+        return;
+      }
+      saveState();
+    }
+
+    function addSystemMsg(text) {
+      state.messages.push({ user: 'إشعار', text, gift: false });
+      if (state.messages.length > 60) state.messages.shift();
+    }
+
+    function sendMsg() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.messages.push({ user: state.username, text, gift: false });
+      state.xp += 5;
+      if (state.messages.length > 60) state.messages.shift();
+      input.value = '';
+      saveState();
+    }
+
+    function sendGift(giftLabel, cost) {
+      if (state.coins < cost) {
+        alert('رصيدك لا يكفي لإرسال هذه الهدية، جرّب الألعاب أو المكافأة اليومية.');
+        return;
+      }
+      state.coins -= cost;
+      state.xp += cost;
+      state.giftsSent += 1;
+      state.messages.push({
+        user: state.username,
+        text: `أرسل ${giftLabel} (${cost} نقطة)`,
+        gift: true
+      });
+      if (state.messages.length > 60) state.messages.shift();
+      saveState();
+      openTab('rooms', document.querySelectorAll('nav button')[0]);
+      document.getElementById('roomNameTitle').textContent = state.currentRoom;
+      document.getElementById('activeRoomBox').style.display = 'block';
+    }
+
+    function renderMessages() {
+      const box = document.getElementById('chatBox');
+      if (!box) return;
+      box.innerHTML = state.messages
+        .map(m => `<div class="msg ${m.gift ? 'gift-msg' : ''}"><strong>${m.user}:</strong> ${m.text}</div>`)
+        .join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function spinWheel() {
+      const cost = 50;
+      if (state.coins < cost) {
+        document.getElementById('wheelResult').textContent = 'تحتاج إلى 50 نقطة للفّ العجلة.';
+        return;
+      }
+      state.coins -= cost;
+      const prizes = [0, 30, 75, 120, 200, 300];
+      const win = prizes[Math.floor(Math.random() * prizes.length)];
+      state.coins += win;
+      state.xp += 15;
+      saveState();
+      document.getElementById('wheelResult').textContent =
+        win > 0 ? `مبروك! ربحت ${win} نقطة من العجلة` : 'لم يحالفك الحظ هذه اللفة (0 نقطة)';
+    }
+
+    function playSlot() {
+      const cost = 60;
+      if (state.coins < cost) {
+        document.getElementById('slotResult').textContent = 'تحتاج إلى 60 نقطة لتشغيل الماكينة.';
+        return;
+      }
+      state.coins -= cost;
+      state.xp += 20;
+      const symbols = ['🍒', '🍋', '⭐', '💎', '👑'];
+      const a = symbols[Math.floor(Math.random() * symbols.length)];
+      const b = symbols[Math.floor(Math.random() * symbols.length)];
+      const c = symbols[Math.floor(Math.random() * symbols.length)];
+      document.getElementById('slotDisplay').textContent = `${a} ${b} ${c}`;
+
+      let win = 0;
+      if (a === b && b === c) win = 350;
+      else if (a === b || b === c || a === c) win = 90;
+
+      state.coins += win;
+      saveState();
+      document.getElementById('slotResult').textContent =
+        win > 0 ? `رائع! تطابق منحك ${win} نقطة` : 'لا يوجد تطابق هذه المرة';
+    }
+
+    function pickBox(boxNum) {
+      const cost = 40;
+      if (state.coins < cost) {
+        document.getElementById('boxResult').textContent = 'تحتاج إلى 40 نقطة لفتح الصندوق.';
+        return;
+      }
+      state.coins -= cost;
+      state.xp += 10;
+      const rewards = [0, 50, 100, 180];
+      const win = rewards[Math.floor(Math.random() * rewards.length)];
+      state.coins += win;
+      saveState();
+      document.getElementById('boxResult').textContent =
+        win > 0 ? `فتحت الصندوق ${boxNum} ووجدت ${win} نقطة!` : `الصندوق ${boxNum} كان فارغاً`;
+    }
+
+    function saveUsername() {
+      const val = document.getElementById('usernameInput').value.trim();
+      if (!val) return;
+      const oldName = state.username;
+      state.username = val;
+      state.seats = state.seats.map(s => (s === oldName ? val : s));
+      saveState();
+      alert('تم حفظ الاسم وتحديث بياناتك');
+    }
+
+    function resetDemoData() {
+      state = defaultState();
+      saveState();
+      alert('تمت إعادة ضبط بيانات التجربة');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
