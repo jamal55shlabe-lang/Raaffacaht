@@ -1,90 +1,116 @@
 window.GiftsModule = (function () {
   var S = window.CoreState;
-  var GIFTS = [
-    ['وردة', 10, '🌹'], ['قلب', 20, '❤️'], ['عطر', 50, '🧴'], ['ساعة', 100, '⌚'],
-    ['تاج', 250, '👑'], ['سيارة', 500, '🚗'], ['قصر', 1000, '🏰'], ['طائرة', 2500, '✈️'],
-    ['يخت', 5000, '🛥️'], ['تنين', 10000, '🐉'], ['كوكب', 20000, '🪐'], ['مجرة', 50000, '🌌']
-  ];
-  var MULTS = [5, 10, 50, 100, 250, 500, 1000];
-  var curGift = GIFTS[0];
 
-  function render() {
-    var st = S.st;
+  var GIFTS = [
+    { id: 'duck', name: 'بطة', icon: '🦆', cost: 10000 },
+    { id: 'butterfly', name: 'فراشة', icon: '🦋', cost: 20000 },
+    { id: 'boat', name: 'زورق', icon: '🚤', cost: 35000 },
+    { id: 'ak47', name: 'بارودة كلاشنكوف', icon: '🔫', cost: 50000 },
+    { id: 'car', name: 'سيارة', icon: '🚗', cost: 80000 },
+    { id: 'helicopter', name: 'هليكوبتر', icon: '🚁', cost: 120000 },
+    { id: 'cannon', name: 'مدفع', icon: '💣', cost: 180000 },
+    { id: 'plane', name: 'طيارة', icon: '✈️', cost: 250000 },
+    { id: 'airliner', name: 'طيارة سفر', icon: '🛫', cost: 400000 },
+    { id: 'ship', name: 'سفينة', icon: '🚢', cost: 600000 },
+    { id: 'dragon', name: 'تنين', icon: '🐉', cost: 800000 },
+    { id: 'rocket', name: 'صاروخ', icon: '🚀', cost: 1000000 }
+  ];
+
+  var MULTS = [1, 10, 50, 100, 500];
+
+  var selectedGift = GIFTS[0];
+  var selectedMult = 1;
+
+  function updateGiftSummary() {
+    var targetsCount = S.st.selectedMics.length;
+    var totalCost = selectedGift.cost * selectedMult * Math.max(1, targetsCount);
+    document.getElementById('giftSummary').textContent =
+      'الهدية: ' + selectedGift.icon + ' ' + selectedGift.name +
+      ' | السعر: ' + S.fmt(selectedGift.cost) +
+      ' | العدد: x' + selectedMult +
+      ' | التكلفة الإجمالية: ' + S.fmt(totalCost) + ' كوينز';
+  }
+
+  function renderGifts() {
     var gBox = document.getElementById('giftsBox');
     gBox.innerHTML = '';
-    for (var i = 0; i < GIFTS.length; i++) {
-      (function (g) {
-        var d = document.createElement('div');
-        d.className = 'gift' + (curGift[0] === g[0] ? ' active' : '');
-        d.innerHTML = '<div style="font-size:18px">' + g[2] + '</div><div>' + g[0] + '</div><div style="color:#ffd54f">' + g[1] + '</div>';
-        d.addEventListener('click', function () {
-          curGift = g;
-          render();
-        });
-        gBox.appendChild(d);
-      })(GIFTS[i]);
-    }
+    GIFTS.forEach(function (g) {
+      var el = document.createElement('div');
+      el.className = 'gift' + (selectedGift.id === g.id ? ' active' : '');
+      el.style.display = 'flex';
+      el.style.flexDirection = 'column';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.gap = '4px';
+      el.style.padding = '10px 6px';
+
+      el.innerHTML =
+        '<div style="font-size:28px; line-height:1.1;">' + g.icon + '</div>' +
+        '<div style="font-weight:700; font-size:12px;">' + g.name + '</div>' +
+        '<div style="font-size:11px; color:#ffd54f; font-weight:600;">' + S.fmt(g.cost) + ' كوينز</div>';
+
+      el.addEventListener('click', function () {
+        selectedGift = g;
+        renderGifts();
+      });
+      gBox.appendChild(el);
+    });
 
     var mBox = document.getElementById('multsBox');
     mBox.innerHTML = '';
-    for (var j = 0; j < MULTS.length; j++) {
-      (function (ml) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'mult-btn' + (st.selectedMult === ml ? ' active' : '');
-        b.textContent = '×' + ml;
-        b.addEventListener('click', function () {
-          st.selectedMult = ml;
-          render();
-        });
-        mBox.appendChild(b);
-      })(MULTS[j]);
-    }
+    MULTS.forEach(function (m) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'x' + m;
+      if (selectedMult === m) btn.className = 'active';
+      btn.addEventListener('click', function () {
+        selectedMult = m;
+        renderGifts();
+      });
+      mBox.appendChild(btn);
+    });
 
-    var targetsCount = st.sel.length;
-    var totalCost = curGift[1] * st.selectedMult * targetsCount;
-    var winRoll = Math.random();
-    var estWin = winRoll < 0.25 ? Math.round(totalCost * 1.4) : 0;
-    document.getElementById('giftSummary').textContent =
-      'الهدية: ' + curGift[0] + ' | المضاعف: ×' + st.selectedMult +
-      ' | المايكات: ' + targetsCount +
-      ' | الإجمالي: ' + totalCost.toLocaleString('en-US') +
-      (estWin > 0 ? ' | ربح متوقع: +' + estWin.toLocaleString('en-US') : '');
+    updateGiftSummary();
   }
 
   document.getElementById('btnSendGift').addEventListener('click', function () {
     var st = S.st;
-    var targetsCount = st.sel.length;
-    var totalCost = curGift[1] * st.selectedMult * targetsCount;
+    if (!st.selectedMics.length) {
+      alert('اختر مايكاً واحداً على الأقل لإرسال الهدية');
+      return;
+    }
+    var totalCost = selectedGift.cost * selectedMult * st.selectedMics.length;
     if (!st.inf && st.coins < totalCost) {
-      alert('رصيد الكوينز غير كافٍ');
+      alert('رصيد الكوينز غير كافٍ لإرسال هذه الهدية');
       return;
     }
     if (!st.inf) st.coins -= totalCost;
-    st.rooms[st.activeRoom].cup += totalCost;
-    st.gems += Math.max(1, Math.round(totalCost * 0.1));
 
-    var winMultiplier = 0;
-    var r = Math.random();
-    if (st.selectedMult >= 500 && r < 0.12) winMultiplier = 2;
-    else if (st.selectedMult >= 100 && r < 0.22) winMultiplier = 1.5;
-    else if (r < 0.30) winMultiplier = 1.2;
+    var room = S.getCurrentRoom();
+    var xpGain = Math.max(25, Math.floor(totalCost / 200));
 
-    var banner = document.getElementById('winBanner');
-    if (winMultiplier > 0) {
-      var prize = Math.round(totalCost * winMultiplier);
-      if (!st.inf) st.coins += prize;
-      S.playCoinSound();
-      banner.style.display = 'block';
-      banner.textContent = '🎉 مبروك! فزت بـ +' + prize.toLocaleString('en-US') + ' كوينز من مضاعف ×' + st.selectedMult + ' على هدية ' + curGift[0] + '!';
-      S.pushMsg('النظام', '🏆 ' + st.name + ' ربح +' + prize.toLocaleString('en-US') + ' كوينز بمضاعف ×' + st.selectedMult + '!');
-    } else {
-      banner.style.display = 'none';
-    }
+    st.selectedMics.forEach(function (micNum) {
+      var seatName = st.mics[micNum] || ('مايك ' + micNum);
+      S.pushMsg(
+        '🎁 هدية',
+        st.name + ' أهدى (' + selectedGift.icon + ' ' + selectedGift.name + ' ×' + selectedMult + ') إلى ' + seatName
+      );
+      if (selectedMult >= 100 || totalCost >= 100000) {
+        S.showBanner(
+          '🔥 إعلان ضخم في المجلس: ' + st.name + ' أرسل ' + selectedGift.icon + ' ' + selectedGift.name + ' ×' + selectedMult + ' إلى ' + seatName + '!'
+        );
+      }
+    });
 
-    S.pushMsg(st.name, 'أرسل ' + curGift[2] + ' ' + curGift[0] + ' ×' + st.selectedMult + ' على (' + targetsCount + ' مايك)');
-    S.addXp(Math.max(20, Math.round(totalCost / 20)));
+    room.cup += Math.max(10, Math.floor(totalCost / 500));
+    S.playCoinSound();
+    S.addXp(xpGain);
   });
 
-  return { render: render };
+  renderGifts();
+
+  return {
+    renderGifts: renderGifts,
+    updateGiftSummary: updateGiftSummary
+  };
 })();
