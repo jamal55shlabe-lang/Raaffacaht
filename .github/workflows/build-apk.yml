@@ -29,8 +29,9 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           mkdir -p www
           cp index.html www/index.html
+          cp -r js www/js
           cp .icon.png www/.icon.png || true
-          npx cap init Raaffacaht com.raaffacaht.app --web-dir=www
+          npx cap init Raaffacaht com.raaffacaht.app --web-dir www
           npx cap add android
 
       - name: Sync Web Assets & App Icon
@@ -47,8 +48,7 @@ jobs:
       - name: Build Debug APK with Gradle
         run: |
           cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
