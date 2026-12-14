@@ -19,14 +19,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Accept Android Licenses
+        run: |
+          yes | sdkmanager --licenses || true
+
       - name: Create Capacitor Web Wrapper
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init Raaffacaht com.raaffacaht.app --web-dir=www
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           mkdir -p www
           cp index.html www/index.html
           cp .icon.png www/.icon.png || true
+          npx cap init Raaffacaht com.raaffacaht.app --web-dir=www
           npx cap add android
 
       - name: Sync Web Assets & App Icon
@@ -44,7 +48,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
