@@ -5,113 +5,159 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Raaffacaht</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    body {
-      background: #070d1a;
-      color: #f8fafc;
-      min-height: 100vh;
-      padding-bottom: 78px;
-      overflow-x: hidden;
-    }
-    header {
-      background: #0f172a;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #1e293b;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand img {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      object-fit: cover;
-      background: #1e293b;
-      border: 1px solid #334155;
-    }
-    .brand-title {
-      font-size: 17px;
-      font-weight: 800;
-    }
-    .header-stats {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .pill {
-      background: #1e293b;
-      border: 1px solid #334155;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .pill.gold { color: #fbbf24; }
-    .pill.cyan { color: #38bdf8; }
-    main { padding: 14px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: #0b1120; color: #f8fafc; padding: 12px 12px 76px; }
+    .top { display: flex; justify-content: space-between; align-items: center; background: #131c31; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #1e293b; }
+    .badge { background: #1e293b; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .gold { color: #fbbf24; }
+    .cyan { color: #38bdf8; }
+    .card { background: #131c31; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    button { background: #2563eb; color: #fff; border: none; padding: 8px 11px; border-radius: 8px; font-size: 12px; font-weight: bold; }
+    button.green { background: #16a34a; }
+    button.amber { background: #d97706; }
+    button.dark { background: #1e293b; }
+    input { flex: 1; background: #070d1a; border: 1px solid #334155; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+    .room-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .cup-box { background: #291d06; border: 1px solid #f59e0b; color: #fde047; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: bold; text-align: center; }
+    .mics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .mic { background: #070d1a; border: 1px solid #334155; border-radius: 10px; padding: 8px 5px; text-align: center; font-size: 12px; }
+    .mic.me { border-color: #22c55e; background: #052e16; }
+    .mic.halo { box-shadow: 0 0 10px #38bdf8; border-color: #38bdf8; }
+    .mic.sel { border-color: #fbbf24; }
+    .hop-gift { position: fixed; left: 50%; top: 55%; transform: translate(-50%, -50%); font-size: 36px; z-index: 90; pointer-events: none; }
+    .win-bar { position: fixed; top: 56px; left: 10px; right: 10px; background: #f59e0b; color: #090d16; padding: 9px; border-radius: 10px; font-size: 13px; font-weight: bold; text-align: center; display: none; z-index: 95; }
+    .chat { background: #070d1a; border: 1px solid #1e293b; border-radius: 10px; padding: 8px; max-height: 140px; overflow-y: auto; margin-top: 8px; font-size: 12px; }
+    .msg { padding: 4px 0; border-bottom: 1px dashed #1e293b; }
     .page { display: none; }
     .page.active { display: block; }
-    .card {
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #131c31; border-top: 1px solid #1e293b; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0; z-index: 50; }
+    .nav button { background: none; color: #94a3b8; }
+    .nav button.active { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div id="winBar" class="win-bar"></div>
+  <div id="hopGift" class="hop-gift" style="display:none;"></div>
+
+  <div class="top">
+    <div><strong id="uName">أبو يحيى</strong></div>
+    <div>
+      <span class="badge cyan">LV.<span id="uLv">1</span></span>
+      <span class="badge gold">🪙 <span id="uCoins">5000</span></span>
+    </div>
+  </div>
+
+  <!-- صفحة الروم -->
+  <div id="tab-room" class="page active">
+    <div class="card">
+      <div class="room-head">
+        <div>
+          <strong id="rTitle">مجلس حوران والنشامى</strong>
+          <div style="font-size:12px;color:#94a3b8;margin-top:3px;">
+            👁️ بالروم: <span id="rViewers">4</span> • <span id="rJoinStatus">تم الدخول للروم</span>
+          </div>
+        </div>
+        <div class="cup-box">🏆 كأس الروم<br><span id="rCup">0</span></div>
+      </div>
+
+      <div class="row">
+        <button class="green" onclick="enterRoom('مجلس حوران والنشامى')">دخول الروم</button>
+        <button class="dark" onclick="visitorJoin()">دخول عضو</button>
+        <button class="dark" onclick="toggleHalo()">هالة الصوت</button>
+      </div>
+
+      <div class="mics" id="micsBox"></div>
+
+      <div class="row">
+        <button class="amber" onclick="sendGift('🌹', 'وردة', 30, false)">رمي وردة (30)</button>
+        <button class="amber" onclick="sendGift('👑', 'تاج', 80, false)">رمي تاج (80)</button>
+        <button class="green" onclick="sendGift('💎', 'هدية', 100, true)">فوز ×500</button>
+      </div>
+
+      <div class="row">
+        <input id="cInput" type="text" placeholder="اكتب تعليق..." />
+        <button onclick="addComment()">إرسال</button>
+      </div>
+
+      <div class="chat" id="chatBox"></div>
+    </div>
+  </div>
+
+  <!-- صفحة الشحن والألعاب -->
+  <div id="tab-games" class="page">
+    <div class="card">
+      <strong style="color:#38bdf8;">شحن الرصيد</strong>
+      <div class="row">
+        <button class="green" onclick="charge(10000)">+10,000</button>
+        <button class="green" onclick="charge(3000000)">+3,000,000</button>
+        <button class="amber" onclick="toggleInf()">رصيد مفتوح: <span id="infState">لا</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong style="color:#38bdf8;">الألعاب (سلوت • نجوم • دببة • كليوباترا)</strong>
+      <div class="row">
+        <button onclick="playMini('🎰 سلوت')">سلوت</button>
+        <button onclick="playMini('⭐ نجوم')">نجوم</button>
+        <button class="dark" onclick="playMini('🧸 دببة')">دببة</button>
+        <button class="amber" onclick="playMini('👑 كليوباترا')">كليوباترا</button>
+      </div>
+      <div id="gameOut" style="margin-top:8px;font-size:13px;color:#fbbf24;">اختر لعبة للعب</div>
+    </div>
+  </div>
+
+  <!-- صفحة الحساب -->
+  <div id="tab-me" class="page">
+    <div class="card">
+      <strong style="color:#38bdf8;">تعديل الاسم واللفل (حتى 100)</strong>
+      <div class="row">
+        <input id="nameInp" type="text" placeholder="اسمك..." />
+        <button onclick="saveName()">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="active" onclick="showTab('tab-room', this)">الروم</button>
+    <button onclick="showTab('tab-games', this)">الألعاب وشحن</button>
+    <button onclick="showTab('tab-me', this)">حسابي</button>
+  </div>
+
+  <script>
+    var st = {
+      name: 'أبو يحيى',
+      coins: 5000,
+      inf: false,
+      xp: 0,
+      viewers: 4,
+      cup: 0,
+      halo: true,
+      mics: [null, 'ليث', null, null, null, null],
+      sel: [0],
+      msgs: []
+    };
+
+    function calcLv(xp) {
+      if (xp < 2900) return Math.min(30, 1 + Math.floor(xp / 100));
+      if (xp < 17900000) return 30 + Math.floor((xp - 2900) / 3000000);
+      if (xp < 167900000) return 35 + Math.floor((xp - 17900000) / 10000000);
+      if (xp < 792900000) return 50 + Math.floor((xp - 167900000) / 25000000);
+      return Math.min(100, 75 + Math.floor((xp - 792900000) / 50000000));
     }
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      gap: 8px;
-      flex-wrap: wrap;
+
+    function addXp(n) {
+      var oldLv = calcLv(st.xp);
+      st.xp += n;
+      var newLv = calcLv(st.xp);
+      if (newLv > oldLv) {
+        pushMsg('النظام', '🎉 ارتفع لفل حسابك إلى LV.' + newLv);
+      }
+      render();
     }
-    .card h2 {
-      font-size: 15px;
-      color: #38bdf8;
-    }
-    .sub {
-      font-size: 12px;
-      color: #94a3b8;
-      line-height: 1.5;
-    }
-    .room-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #070d1a;
-      border: 1px solid #1e293b;
-      padding: 12px;
-      border-radius: 12px;
-      margin-bottom: 10px;
-    }
-    .btn {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      padding: 9px 13px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn.secondary { background: #1e293b; color: #e2e8f0; }
-    .btn.gold { background: #d97706; color: #fff; }
-    .btn.green { background: #16a34a; color: #fff; }
-    .btn.purple { background: #7c3aed; color: #fff; }
-    .btn.rose { background: #be
+
+    function pushMsg(who, txt) {
+      st.msgs.push({ who: who, lv: calcLv(st.xp), txt: txt });
+      var box = document.getElementById('chatBox');
+      box.innerHTML = st.msgs.map(function (m) {
+        return '<div class="msg">[LV.' + m.lv +
