@@ -19,21 +19,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Create Capacitor Web Wrapper
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init Raaffacaht com.raaffacaht.app --web-dir=.
+          npx cap init Raaffacaht com.raaffacaht.app --web-dir=www
+          mkdir -p www
+          cp index.html www/index.html
+          cp .icon.png www/.icon.png || true
           npx cap add android
 
       - name: Sync Web Assets & App Icon
         run: |
-          mkdir -p www
-          cp index.html www/index.html
-          cp .icon.png www/.icon.png || true
           if [ -f ".icon.png" ]; then
             cp .icon.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png || true
             cp .icon.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png || true
